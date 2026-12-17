@@ -1313,7 +1313,7 @@ def main() -> None:
                 for name, stats in [("OVERALL", p2cl["overall"]), *p2cl.get("by_direction", {}).items()]:
                     cl_rows.append({
                         "Direction": name,
-                        "Queries": stats.get("queries"),
+                        "Queries": stats.get("total_queries") or stats.get("queries"),
                         "Recall@1": stats.get("recall_at_1"),
                         "Recall@3": stats.get("recall_at_3"),
                         "Recall@5": stats.get("recall_at_5"),

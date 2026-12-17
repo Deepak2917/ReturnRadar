@@ -5,7 +5,8 @@
 *Multilingual Consumer Purchase Protection and Policy Intelligence Platform*  
 Built for **BharatGen Embeddathon 2026** (Techfest 2026–27, IIT Bombay).
 
-**Live Streamlit Demo:** [https://returnradar-p4rnhshzi8rtzawenutfv5.streamlit.app/](https://returnradar-p4rnhshzi8rtzawenutfv5.streamlit.app/)
+**Live Streamlit Demo:** [https://returnradar-p4rnhshzi8rtzawenutfv5.streamlit.app/](https://returnradar-p4rnhshzi8rtzawenutfv5.streamlit.app/)  
+**Evaluation Report (Queries, Outputs & Keyword Baseline Comparison):** [EVALUATION.md](EVALUATION.md)
 
 ---
 
@@ -187,9 +188,9 @@ Place the official BharatGen API specification in `PARAM_API_SPEC.md`. Never com
 - **Synthetic Dataset:** 32 seeded purchases across 6 categories (`Electronics`, `Clothing`, `Footwear`, `Home appliances`, `Furniture`, `Accessories`), 6 fictional sellers (`BazaarCart`, `DeccanElectro`, `VastraMart`, `NarmadaHome`, `KaveriTech Direct`, `MetroLocal Retail`), 191 policy clauses across 13 policy documents (167 English, 12 Hindi, 12 Telugu across multiple versions), and 31 multilingual issue exemplars.
 - **Evaluation Benchmark (`data/evaluation/queries.json`):** 96 labelled queries (30 `dev`, 66 `test`) spanning English, Telugu, Hindi, code-mixed queries, paraphrases, similar products, exceptions, and unrelated queries.
 - **Measured Results (`test` split, 66 queries):**
-  - `keyword_baseline`: Product Top-1 = **46.43%** (EN 92.0%, TE 0.0%, HI 0.0%, Mixed 60.0%), Policy Recall@3 = **27.08%**, MRR = **0.3095**, Exception Recall = **32.20%**, No-Match Accuracy = **100.0%**, Deadline Accuracy = **96.15%**, Avg Latency = **3.27 ms**.
-  - `param2_semantic`: Product Top-1 = **87.50%** (EN 96.0%, TE 66.67%, HI 92.86%, Mixed 80.0%), Policy Recall@3 = **38.10%**, MRR = **0.4196**, Exception Recall = **64.41%**, No-Match Accuracy = **90.0%**, Deadline Accuracy = **96.30%**, Avg Latency = **3092.80 ms**.
-  - `param2_exception_aware`: Product Top-1 = **87.50%**, Policy Recall@3 = **38.10%**, MRR = **0.4196**, Exception Recall = **81.36%** (+16.95 percentage points over plain semantic retrieval), No-Match Accuracy = **90.0%**, Deadline Accuracy = **96.30%**, Avg Latency = **3080.17 ms**.
+  - `keyword_baseline`: Product Top-1 = **46.43%** (EN 92.0%, TE 0.0%, HI 0.0%, Mixed 60.0%), Policy Recall@3 = **27.08%**, MRR = **0.3095**, Exception Recall = **32.20%**, No-Match Accuracy = **100.0%**, Deadline Accuracy = **96.15%**, Avg Latency = **9.31 ms**.
+  - `param2_semantic`: Product Top-1 = **85.71%** (EN 96.0%, TE 66.67%, HI 85.71%, Mixed 80.0%), Policy Recall@3 = **38.10%**, MRR = **0.4196**, Exception Recall = **64.41%**, No-Match Accuracy = **90.0%**, Deadline Accuracy = **96.30%**, Avg Latency = **1813.19 ms**.
+  - `param2_exception_aware`: Product Top-1 = **85.71%**, Policy Recall@3 = **38.10%**, MRR = **0.4196**, Exception Recall = **81.36%** (+16.95 percentage points over plain semantic retrieval), No-Match Accuracy = **90.0%**, Deadline Accuracy = **96.30%**, Avg Latency = **1804.92 ms**.
 - **5-Direction Cross-Lingual Policy Retrieval (`data/evaluation/cross_lingual_policies.json`, 40 queries):**
   - `keyword_baseline` (Overall): Recall@1 = **30.00%**, Recall@3 = **28.33%**, Recall@5 = **28.33%**, Precision@1 = **30.00%**, Precision@3 = **11.67%**, MRR = **0.3000**.
   - `param2_cross_lingual` (Overall): Recall@1 = **95.00%**, Recall@3 = **81.67%**, Recall@5 = **88.33%**, Precision@1 = **95.00%**, Precision@3 = **40.83%**, MRR = **0.9750**.
