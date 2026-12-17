@@ -1,0 +1,4 @@
+mode,status,total_queries,product_top1_accuracy,policy_recall_at_3,mrr,exception_recall,no_match_accuracy,deadline_accuracy,avg_latency_ms
+keyword_baseline,completed,66,0.4643,0.2708,0.3095,0.322,1.0,0.9615,9.31
+param2_semantic,completed,66,0.8571,0.381,0.4196,0.6441,0.9,0.963,1813.19
+param2_exception_aware,completed,66,0.8571,0.381,0.4196,0.8136,0.9,0.963,1804.92

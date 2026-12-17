@@ -1,0 +1,56 @@
+[
+  {
+    "name": "BazaarCart",
+    "seller_type": "marketplace",
+    "support_email": "support@bazaarcart.example.in",
+    "support_phone": "1800-000-1101",
+    "support_url": "https://bazaarcart.example.in/help",
+    "pickup_available": true,
+    "notes": "Demo pan-India online marketplace with doorstep pickup in metro & tier-2 cities."
+  },
+  {
+    "name": "DeccanElectro",
+    "seller_type": "retailer",
+    "support_email": "care@deccanelectro.example.in",
+    "support_phone": "1800-000-2202",
+    "support_url": "https://deccanelectro.example.in/returns",
+    "pickup_available": true,
+    "notes": "Demo regional electronics omnichannel retailer."
+  },
+  {
+    "name": "VastraMart",
+    "seller_type": "retailer",
+    "support_email": "returns@vastramart.example.in",
+    "support_phone": "1800-000-3303",
+    "support_url": "https://vastramart.example.in/support",
+    "pickup_available": true,
+    "notes": "Demo fashion, clothing, and footwear specialist."
+  },
+  {
+    "name": "NarmadaHome",
+    "seller_type": "manufacturer",
+    "support_email": "service@narmadahome.example.in",
+    "support_phone": "1800-000-4404",
+    "support_url": "https://narmadahome.example.in/warranty",
+    "pickup_available": false,
+    "notes": "Demo home appliances and solid-wood furniture direct store; technician visit for large items."
+  },
+  {
+    "name": "KaveriTech Direct",
+    "seller_type": "manufacturer",
+    "support_email": "support@kaveritech.example.in",
+    "support_phone": "1800-000-5505",
+    "support_url": "https://kaveritech.example.in/care",
+    "pickup_available": true,
+    "notes": "Demo official manufacturer store for EchoBuds and AeroView electronics."
+  },
+  {
+    "name": "MetroLocal Retail",
+    "seller_type": "local_store",
+    "support_email": "desk@metrolocal.example.in",
+    "support_phone": "040-0000-6606",
+    "support_url": "https://metrolocal.example.in",
+    "pickup_available": false,
+    "notes": "Demo neighbourhood store; some items lack digitized return policy durations."
+  }
+]

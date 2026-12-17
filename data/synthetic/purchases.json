@@ -1,0 +1,290 @@
+[
+  {
+    "sku": "EBS-BC-01",
+    "amount": 3499.0,
+    "purchase_date": "2026-12-09",
+    "delivery_date": "2026-12-11",
+    "invoice_ref": "INV-BC-2026-8841",
+    "order_ref": "ORD-BC-902114",
+    "notes": "Primary demo: EchoBuds S wireless earbuds. 7-day replacement after delivery (18 Dec 2026), 12-month warranty."
+  },
+  {
+    "sku": "EAP-BC-01",
+    "amount": 5999.0,
+    "purchase_date": "2026-12-10",
+    "delivery_date": "2026-12-13",
+    "invoice_ref": "INV-BC-2026-8910",
+    "order_ref": "ORD-BC-903410",
+    "notes": "Similar earbuds model for ambiguity test."
+  },
+  {
+    "sku": "EBL-DE-01",
+    "amount": 1799.0,
+    "purchase_date": "2026-11-20",
+    "delivery_date": "2026-11-22",
+    "invoice_ref": "INV-DE-2026-4412",
+    "order_ref": "ORD-DE-552100",
+    "notes": "Budget earbuds; replacement expired, warranty active."
+  },
+  {
+    "sku": "SPCR-VM-01",
+    "amount": 3299.0,
+    "purchase_date": "2026-12-10",
+    "delivery_date": "2026-12-12",
+    "invoice_ref": "INV-VM-2026-3109",
+    "order_ref": "ORD-VM-712009",
+    "notes": "Running shoes UK 9; size mismatch demo scenario."
+  },
+  {
+    "sku": "SPTG-VM-01",
+    "amount": 3899.0,
+    "purchase_date": "2026-12-01",
+    "delivery_date": "2026-12-04",
+    "invoice_ref": "INV-VM-2026-2998",
+    "order_ref": "ORD-VM-709812",
+    "notes": "Trail shoes."
+  },
+  {
+    "sku": "NHEK-NH-01",
+    "amount": 2499.0,
+    "purchase_date": "2026-12-11",
+    "delivery_date": "2026-12-13",
+    "invoice_ref": "INV-NH-2026-1140",
+    "order_ref": "ORD-NH-309112",
+    "notes": "Ordered Matte Black kettle; wrong silver colour received."
+  },
+  {
+    "sku": "AV27-KT-01",
+    "amount": 16499.0,
+    "purchase_date": "2026-12-12",
+    "delivery_date": "2026-12-14",
+    "invoice_ref": "INV-KT-2026-7731",
+    "order_ref": "ORD-KT-610221",
+    "notes": "27-inch monitor delivered without HDMI cable and VESA stand screws."
+  },
+  {
+    "sku": "SHWM70-DE-01",
+    "amount": 28490.0,
+    "purchase_date": "2026-09-08",
+    "delivery_date": "2026-09-10",
+    "invoice_ref": "INV-DE-2026-1904",
+    "order_ref": "ORD-DE-510884",
+    "notes": "Washing machine stopped spinning after 3 months; replacement window closed, 24-month warranty active."
+  },
+  {
+    "sku": "PP11-BC-01",
+    "amount": 26999.0,
+    "purchase_date": "2026-12-10",
+    "delivery_date": "2026-12-12",
+    "invoice_ref": "INV-BC-2026-8899",
+    "order_ref": "ORD-BC-902899",
+    "notes": "Tablet for accidental screen drop / liquid spill exclusion check."
+  },
+  {
+    "sku": "HHCK-ML-01",
+    "amount": 1250.0,
+    "purchase_date": "2026-12-12",
+    "delivery_date": null,
+    "invoice_ref": "BILL-ML-2026-102",
+    "order_ref": null,
+    "notes": "Local store purchase with missing return policy duration and delivery date."
+  },
+  {
+    "sku": "VCAP-BC-01",
+    "amount": 9499.0,
+    "purchase_date": "2025-12-26",
+    "delivery_date": "2025-12-28",
+    "invoice_ref": "INV-BC-2025-4410",
+    "order_ref": "ORD-BC-512004",
+    "notes": "HEPA Air Purifier; 12-month warranty expiring 28 Dec 2026."
+  },
+  {
+    "sku": "VM65-BC-01",
+    "amount": 1899.0,
+    "purchase_date": "2026-12-07",
+    "delivery_date": "2026-12-09",
+    "invoice_ref": "INV-BC-2026-8750",
+    "order_ref": "ORD-BC-901122",
+    "notes": "65W GaN Charger closing today on 16 Dec 2026."
+  },
+  {
+    "sku": "NMX5-BC-01",
+    "amount": 21999.0,
+    "purchase_date": "2026-12-11",
+    "delivery_date": "2026-12-13",
+    "invoice_ref": "INV-BC-2026-8922",
+    "order_ref": "ORD-BC-903590",
+    "notes": "NovaPhone X5 smartphone; USB-C charging check."
+  },
+  {
+    "sku": "PFS2-DE-01",
+    "amount": 4999.0,
+    "purchase_date": "2026-12-08",
+    "delivery_date": "2026-12-10",
+    "invoice_ref": "INV-DE-2026-4801",
+    "order_ref": "ORD-DE-561209",
+    "notes": "SmartWatch S2; subject to conflicting 14-day vs 7-day policy comparison."
+  },
+  {
+    "sku": "BCTF-DE-01",
+    "amount": 4299.0,
+    "purchase_date": "2024-10-12",
+    "delivery_date": "2024-10-15",
+    "invoice_ref": "INV-DE-2024-9012",
+    "order_ref": "ORD-DE-210344",
+    "notes": "Expired 12-month warranty tower fan."
+  },
+  {
+    "sku": "ACMG-NH-01",
+    "amount": 3799.0,
+    "purchase_date": "2024-02-28",
+    "delivery_date": "2024-02-29",
+    "invoice_ref": "INV-NH-2024-0229",
+    "order_ref": "ORD-NH-100229",
+    "notes": "Leap year delivery date (29 Feb 2024) with 24-month warranty (expired 28 Feb 2026)."
+  },
+  {
+    "sku": "ASNB-BC-01",
+    "amount": 1499.0,
+    "purchase_date": "2026-12-05",
+    "delivery_date": "2026-12-07",
+    "invoice_ref": "INV-BC-2026-8611",
+    "order_ref": "ORD-BC-899411",
+    "notes": "Neckband earphones."
+  },
+  {
+    "sku": "SWOH-DE-01",
+    "amount": 4499.0,
+    "purchase_date": "2026-11-28",
+    "delivery_date": "2026-12-01",
+    "invoice_ref": "INV-DE-2026-4620",
+    "order_ref": "ORD-DE-558801",
+    "notes": "Over-ear headphones."
+  },
+  {
+    "sku": "SGMS-BC-01",
+    "amount": 699.0,
+    "purchase_date": "2026-12-11",
+    "delivery_date": "2026-12-13",
+    "invoice_ref": "INV-BC-2026-8923",
+    "order_ref": "ORD-BC-903591",
+    "notes": "Phone case accessory."
+  },
+  {
+    "sku": "NP28-VM-01",
+    "amount": 2299.0,
+    "purchase_date": "2026-12-04",
+    "delivery_date": "2026-12-06",
+    "invoice_ref": "INV-VM-2026-3044",
+    "order_ref": "ORD-VM-710224",
+    "notes": "Laptop backpack."
+  },
+  {
+    "sku": "VMPB-DE-01",
+    "amount": 1999.0,
+    "purchase_date": "2026-11-10",
+    "delivery_date": "2026-11-12",
+    "invoice_ref": "INV-DE-2026-4119",
+    "order_ref": "ORD-DE-548002",
+    "notes": "Power bank."
+  },
+  {
+    "sku": "JCLL-ML-01",
+    "amount": 2450.0,
+    "purchase_date": "2026-12-11",
+    "delivery_date": "2026-12-11",
+    "invoice_ref": "BILL-ML-2026-095",
+    "order_ref": null,
+    "notes": "Offline leather loafers (purchase-date counting)."
+  },
+  {
+    "sku": "IWLCS-VM-01",
+    "amount": 1599.0,
+    "purchase_date": "2026-12-06",
+    "delivery_date": "2026-12-08",
+    "invoice_ref": "INV-VM-2026-3071",
+    "order_ref": "ORD-VM-711003",
+    "notes": "Linen casual shirt."
+  },
+  {
+    "sku": "IWFSK-VM-01",
+    "amount": 2899.0,
+    "purchase_date": "2026-11-14",
+    "delivery_date": "2026-11-17",
+    "invoice_ref": "INV-VM-2026-2710",
+    "order_ref": "ORD-VM-701220",
+    "notes": "Festive silk kurta set."
+  },
+  {
+    "sku": "DCSJ-BC-01",
+    "amount": 1799.0,
+    "purchase_date": "2026-12-08",
+    "delivery_date": "2026-12-10",
+    "invoice_ref": "INV-BC-2026-8802",
+    "order_ref": "ORD-BC-901775",
+    "notes": "Stretch jeans."
+  },
+  {
+    "sku": "ESMC-NH-01",
+    "amount": 8999.0,
+    "purchase_date": "2026-12-07",
+    "delivery_date": "2026-12-10",
+    "invoice_ref": "INV-NH-2026-1105",
+    "order_ref": "ORD-NH-308119",
+    "notes": "Ergonomic mesh chair."
+  },
+  {
+    "sku": "SCSD-NH-01",
+    "amount": 13499.0,
+    "purchase_date": "2026-08-12",
+    "delivery_date": "2026-08-18",
+    "invoice_ref": "INV-NH-2026-0714",
+    "order_ref": "ORD-NH-290118",
+    "notes": "Study desk under 12-month warranty."
+  },
+  {
+    "sku": "SLOM-BC-01",
+    "amount": 14999.0,
+    "purchase_date": "2026-11-20",
+    "delivery_date": "2026-11-24",
+    "invoice_ref": "INV-BC-2026-8120",
+    "order_ref": "ORD-BC-884010",
+    "notes": "30-day mattress trial + 60-month warranty."
+  },
+  {
+    "sku": "AWTST-ML-01",
+    "amount": 4800.0,
+    "purchase_date": "2026-10-05",
+    "delivery_date": "2026-10-05",
+    "invoice_ref": "BILL-ML-2026-041",
+    "order_ref": null,
+    "notes": "Local side table with missing return duration."
+  },
+  {
+    "sku": "EBS-KT-03",
+    "amount": 3599.0,
+    "purchase_date": "2026-05-10",
+    "delivery_date": "2026-05-12",
+    "invoice_ref": "INV-KT-2026-4102",
+    "order_ref": "ORD-KT-502311",
+    "notes": "Earlier EchoBuds S bought direct from KaveriTech (warranty active)."
+  },
+  {
+    "sku": "VM65-DE-02",
+    "amount": 2049.0,
+    "purchase_date": "2026-01-05",
+    "delivery_date": "2026-01-07",
+    "invoice_ref": "INV-DE-2026-0118",
+    "order_ref": "ORD-DE-401991",
+    "notes": "GaN charger warranty active until Jul 2027."
+  },
+  {
+    "sku": "SPCR-BC-02",
+    "amount": 3199.0,
+    "purchase_date": "2026-07-15",
+    "delivery_date": "2026-07-18",
+    "invoice_ref": "INV-BC-2026-5011",
+    "order_ref": "ORD-BC-710443",
+    "notes": "Older running shoes (warranty expired Oct 2026)."
+  }
+]

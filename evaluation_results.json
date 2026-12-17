@@ -1,0 +1,242 @@
+{
+  "generated_at": "2026-12-17T12:05:01.257339+05:30",
+  "split": "test",
+  "total_queries_in_split": 66,
+  "total_benchmark_queries": 96,
+  "benchmarks": [
+    {
+      "run_id": "keyword_baseline-1f2a7a2d",
+      "mode": "keyword_baseline",
+      "status": "completed",
+      "total_queries": 66,
+      "metrics": {
+        "product_top1_accuracy": 0.4643,
+        "policy_recall_at_3": 0.2708,
+        "mrr": 0.3095,
+        "exception_recall": 0.322,
+        "no_match_accuracy": 1.0,
+        "deadline_accuracy": 0.9615,
+        "avg_latency_ms": 9.31
+      },
+      "per_language": {
+        "en": {
+          "total_queries": 29,
+          "product_top1_accuracy": 0.92,
+          "no_match_accuracy": 1.0
+        },
+        "te": {
+          "total_queries": 14,
+          "product_top1_accuracy": 0.0,
+          "no_match_accuracy": 1.0
+        },
+        "hi": {
+          "total_queries": 16,
+          "product_top1_accuracy": 0.0,
+          "no_match_accuracy": 1.0
+        },
+        "mixed": {
+          "total_queries": 7,
+          "product_top1_accuracy": 0.6,
+          "no_match_accuracy": 1.0
+        }
+      }
+    },
+    {
+      "run_id": "param2_semantic-a099c281",
+      "mode": "param2_semantic",
+      "status": "completed",
+      "total_queries": 66,
+      "metrics": {
+        "product_top1_accuracy": 0.8571,
+        "policy_recall_at_3": 0.381,
+        "mrr": 0.4196,
+        "exception_recall": 0.6441,
+        "no_match_accuracy": 0.9,
+        "deadline_accuracy": 0.963,
+        "avg_latency_ms": 1813.19
+      },
+      "per_language": {
+        "en": {
+          "total_queries": 29,
+          "product_top1_accuracy": 0.96,
+          "no_match_accuracy": 1.0
+        },
+        "te": {
+          "total_queries": 14,
+          "product_top1_accuracy": 0.6667,
+          "no_match_accuracy": 1.0
+        },
+        "hi": {
+          "total_queries": 16,
+          "product_top1_accuracy": 0.8571,
+          "no_match_accuracy": 1.0
+        },
+        "mixed": {
+          "total_queries": 7,
+          "product_top1_accuracy": 0.8,
+          "no_match_accuracy": 0.5
+        }
+      }
+    },
+    {
+      "run_id": "param2_exception_aware-0224d9a9",
+      "mode": "param2_exception_aware",
+      "status": "completed",
+      "total_queries": 66,
+      "metrics": {
+        "product_top1_accuracy": 0.8571,
+        "policy_recall_at_3": 0.381,
+        "mrr": 0.4196,
+        "exception_recall": 0.8136,
+        "no_match_accuracy": 0.9,
+        "deadline_accuracy": 0.963,
+        "avg_latency_ms": 1804.92
+      },
+      "per_language": {
+        "en": {
+          "total_queries": 29,
+          "product_top1_accuracy": 0.96,
+          "no_match_accuracy": 1.0
+        },
+        "te": {
+          "total_queries": 14,
+          "product_top1_accuracy": 0.6667,
+          "no_match_accuracy": 1.0
+        },
+        "hi": {
+          "total_queries": 16,
+          "product_top1_accuracy": 0.8571,
+          "no_match_accuracy": 1.0
+        },
+        "mixed": {
+          "total_queries": 7,
+          "product_top1_accuracy": 0.8,
+          "no_match_accuracy": 0.5
+        }
+      }
+    }
+  ],
+  "cross_lingual_retrieval": {
+    "total_queries": 40,
+    "keyword_baseline": {
+      "status": "completed",
+      "overall": {
+        "total_queries": 40,
+        "recall_at_1": 0.3,
+        "recall_at_3": 0.2833,
+        "recall_at_5": 0.2833,
+        "precision_at_1": 0.3,
+        "precision_at_3": 0.1167,
+        "mrr": 0.3,
+        "avg_latency_ms": 0.75
+      },
+      "by_direction": {
+        "hi_to_en": {
+          "total_queries": 8,
+          "recall_at_1": 0.125,
+          "recall_at_3": 0.0833,
+          "recall_at_5": 0.0833,
+          "precision_at_1": 0.125,
+          "precision_at_3": 0.0833,
+          "mrr": 0.125
+        },
+        "te_to_en": {
+          "total_queries": 8,
+          "recall_at_1": 0.125,
+          "recall_at_3": 0.0833,
+          "recall_at_5": 0.0833,
+          "precision_at_1": 0.125,
+          "precision_at_3": 0.0833,
+          "mrr": 0.125
+        },
+        "en_to_hi": {
+          "total_queries": 8,
+          "recall_at_1": 0.75,
+          "recall_at_3": 0.75,
+          "recall_at_5": 0.75,
+          "precision_at_1": 0.75,
+          "precision_at_3": 0.25,
+          "mrr": 0.75
+        },
+        "hi_to_te": {
+          "total_queries": 8,
+          "recall_at_1": 0.25,
+          "recall_at_3": 0.25,
+          "recall_at_5": 0.25,
+          "precision_at_1": 0.25,
+          "precision_at_3": 0.0833,
+          "mrr": 0.25
+        },
+        "te_to_hi": {
+          "total_queries": 8,
+          "recall_at_1": 0.25,
+          "recall_at_3": 0.25,
+          "recall_at_5": 0.25,
+          "precision_at_1": 0.25,
+          "precision_at_3": 0.0833,
+          "mrr": 0.25
+        }
+      }
+    },
+    "param2_cross_lingual": {
+      "status": "completed",
+      "overall": {
+        "total_queries": 40,
+        "recall_at_1": 0.95,
+        "recall_at_3": 0.8167,
+        "recall_at_5": 0.8833,
+        "precision_at_1": 0.95,
+        "precision_at_3": 0.4083,
+        "mrr": 0.975,
+        "avg_latency_ms": 75.16
+      },
+      "by_direction": {
+        "hi_to_en": {
+          "total_queries": 8,
+          "recall_at_1": 0.875,
+          "recall_at_3": 0.5417,
+          "recall_at_5": 0.75,
+          "precision_at_1": 0.875,
+          "precision_at_3": 0.5,
+          "mrr": 0.9375
+        },
+        "te_to_en": {
+          "total_queries": 8,
+          "recall_at_1": 0.875,
+          "recall_at_3": 0.5417,
+          "recall_at_5": 0.6667,
+          "precision_at_1": 0.875,
+          "precision_at_3": 0.5417,
+          "mrr": 0.9375
+        },
+        "en_to_hi": {
+          "total_queries": 8,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "precision_at_1": 1.0,
+          "precision_at_3": 0.3333,
+          "mrr": 1.0
+        },
+        "hi_to_te": {
+          "total_queries": 8,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "precision_at_1": 1.0,
+          "precision_at_3": 0.3333,
+          "mrr": 1.0
+        },
+        "te_to_hi": {
+          "total_queries": 8,
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "precision_at_1": 1.0,
+          "precision_at_3": 0.3333,
+          "mrr": 1.0
+        }
+      }
+    }
+  }
+}

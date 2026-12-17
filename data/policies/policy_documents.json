@@ -1,0 +1,123 @@
+[
+  {
+    "key": "BC_ELEC_V21",
+    "title": "BazaarCart Electronics Return & Replacement Policy",
+    "seller": "BazaarCart",
+    "doc_type": "seller_policy",
+    "version": "v2.1",
+    "effective_date": "2026-10-01",
+    "source": "bazaarcart_electronics_policy_v2.1.pdf"
+  },
+  {
+    "key": "BC_ELEC_LISTING",
+    "title": "BazaarCart Product Listing & Invoice Disclosures (Electronics)",
+    "seller": "BazaarCart",
+    "doc_type": "listing_policy",
+    "version": "v1.4",
+    "effective_date": "2026-11-01",
+    "source": "bazaarcart_product_listing_terms.pdf"
+  },
+  {
+    "key": "BC_GEN_V20",
+    "title": "BazaarCart General Marketplace Return & Refund Policy",
+    "seller": "BazaarCart",
+    "doc_type": "seller_policy",
+    "version": "v2.0",
+    "effective_date": "2026-07-01",
+    "source": "bazaarcart_general_returns_v2.0.pdf"
+  },
+  {
+    "key": "DE_ELEC_V30",
+    "title": "DeccanElectro Electronics & Appliances Service Policy",
+    "seller": "DeccanElectro",
+    "doc_type": "seller_policy",
+    "version": "v3.0",
+    "effective_date": "2026-08-15",
+    "source": "deccanelectro_service_policy_v3.0.pdf"
+  },
+  {
+    "key": "DE_PROMO_V10",
+    "title": "DeccanElectro Product Page & Festive Offer Terms",
+    "seller": "DeccanElectro",
+    "doc_type": "listing_policy",
+    "version": "v1.0",
+    "effective_date": "2026-11-15",
+    "source": "deccanelectro_listing_terms_v1.0.pdf"
+  },
+  {
+    "key": "VM_FASHION_V20",
+    "title": "VastraMart Apparel & Footwear Return & Exchange Policy",
+    "seller": "VastraMart",
+    "doc_type": "seller_policy",
+    "version": "v2.0",
+    "effective_date": "2026-09-01",
+    "source": "vastramart_apparel_footwear_v2.0.pdf"
+  },
+  {
+    "key": "VM_FASHION_V10",
+    "title": "VastraMart Clearance & Standard Return Addendum",
+    "seller": "VastraMart",
+    "doc_type": "seller_policy",
+    "version": "v1.0",
+    "effective_date": "2026-04-01",
+    "source": "vastramart_addendum_v1.0.pdf"
+  },
+  {
+    "key": "NH_HOME_V20",
+    "title": "NarmadaHome Appliances & Furniture Warranty & Return Policy",
+    "seller": "NarmadaHome",
+    "doc_type": "seller_policy",
+    "version": "v2.0",
+    "effective_date": "2026-06-01",
+    "source": "narmadahome_policy_v2.0.pdf"
+  },
+  {
+    "key": "KT_MFG_V22",
+    "title": "KaveriTech Official Manufacturer Replacement & Warranty Policy",
+    "seller": "KaveriTech Direct",
+    "doc_type": "manufacturer_warranty",
+    "version": "v2.2",
+    "effective_date": "2026-09-15",
+    "source": "kaveritech_manufacturer_warranty_v2.2.pdf"
+  },
+  {
+    "key": "ML_LOCAL_V10",
+    "title": "MetroLocal Retail Store Bill Terms",
+    "seller": "MetroLocal Retail",
+    "doc_type": "seller_policy",
+    "version": "v1.0",
+    "effective_date": "2026-01-01",
+    "source": "metrolocal_store_terms_v1.0.pdf",
+    "language": "en"
+  },
+  {
+    "key": "MFG_STD_V10",
+    "title": "Standard Indian Manufacturer Warranty & Service Center Guidelines",
+    "seller": "All Sellers",
+    "doc_type": "manufacturer_warranty",
+    "version": "v1.0",
+    "effective_date": "2026-01-01",
+    "source": "standard_warranty_guidelines.pdf",
+    "language": "en"
+  },
+  {
+    "key": "HI_REG_V10",
+    "title": "\u0915\u094d\u0937\u0947\u0924\u094d\u0930\u0940\u092f \u0917\u094d\u0930\u093e\u0939\u0915 \u0930\u093f\u091f\u0930\u094d\u0928, \u0930\u093f\u092a\u094d\u0932\u0947\u0938\u092e\u0947\u0902\u091f \u0914\u0930 \u0935\u093e\u0930\u0902\u091f\u0940 \u0928\u0940\u0924\u093f \u092a\u0941\u0938\u094d\u0924\u093f\u0915\u093e (\u0939\u093f\u0928\u094d\u0926\u0940)",
+    "seller": "All Sellers",
+    "doc_type": "regional_policy",
+    "version": "v1.0",
+    "effective_date": "2026-10-01",
+    "source": "regional_hindi_policy_v1.0.pdf",
+    "language": "hi"
+  },
+  {
+    "key": "TE_REG_V10",
+    "title": "\u0c2a\u0c4d\u0c30\u0c3e\u0c02\u0c24\u0c40\u0c2f \u0c35\u0c3f\u0c28\u0c3f\u0c2f\u0c4b\u0c17\u0c26\u0c3e\u0c30\u0c41 \u0c30\u0c3f\u0c1f\u0c30\u0c4d\u0c28\u0c4d, \u0c30\u0c40\u0c2a\u0c4d\u0c32\u0c47\u0c38\u0c4d\u200c\u0c2e\u0c46\u0c02\u0c1f\u0c4d \u0c2e\u0c30\u0c3f\u0c2f\u0c41 \u0c35\u0c3e\u0c30\u0c02\u0c1f\u0c40 \u0c2a\u0c3e\u0c32\u0c38\u0c40 (\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41)",
+    "seller": "All Sellers",
+    "doc_type": "regional_policy",
+    "version": "v1.0",
+    "effective_date": "2026-10-01",
+    "source": "regional_telugu_policy_v1.0.pdf",
+    "language": "te"
+  }
+]
