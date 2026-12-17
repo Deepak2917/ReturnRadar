@@ -54,7 +54,7 @@ from app.config import get_settings
 get_settings.cache_clear()
 
 from app.database import SessionLocal, init_db
-from app.models import PolicyClause, Product, Purchase, Reminder, Seller
+from app.models import Invoice, PolicyClause, PolicyDocument, Product, Purchase, Reminder, Seller
 from app.repositories.embedding_repository import (
     EmbeddingRepository,
     clause_channel,
@@ -75,7 +75,7 @@ from app.services.retrieval_services import (
     SearchOrchestrator,
 )
 from app.services.seed_service import ensure_preferences, seed_demo_data
-from app.utils.text_utils import redact_pii
+from app.utils.text_utils import redact_pii, sha256_text
 
 st.set_page_config(
     page_title="ReturnRadar — Know your options. Protect every purchase.",
@@ -166,6 +166,9 @@ section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
     font-size: 12px;
     font-weight: 500;
     color: #64748B;
+    min-height: 32px;
+    display: flex;
+    align-items: flex-end;
 }
 
 .rr-kpi-value {
@@ -237,7 +240,7 @@ UI_STRINGS = {
         "Evaluation": "Evaluation",
         "total_purchases": "Total Purchases",
         "recorded_value": "Recorded Purchase Value",
-        "active_ret_rep": "Active Returns / Replacements",
+        "active_ret_rep": "Active Return / Replace",
         "active_war": "Active Warranties",
         "upcoming": "Upcoming Deadlines",
         "recent": "Recent Purchases",
@@ -399,6 +402,10 @@ def main() -> None:
         st.session_state["confirmed_conds"] = {}
     if "selected_pid" not in st.session_state:
         st.session_state["selected_pid"] = None
+    if "last_candidates" not in st.session_state:
+        st.session_state["last_candidates"] = []
+    if "last_candidates_query" not in st.session_state:
+        st.session_state["last_candidates_query"] = ""
 
     # Auto-sync Param 2 embeddings on fresh cloud container if Secrets are present
     with SessionLocal() as db:
@@ -481,7 +488,7 @@ def main() -> None:
             index=0,
             label_visibility="collapsed",
             format_func=lambda x: {
-                "auto": "Auto-detect (Query Language)",
+                "auto": "Auto-detect",
                 "en": "English",
                 "te": "తెలుగు (Telugu)",
                 "hi": "हिन्दी (Hindi)",
@@ -695,6 +702,8 @@ def main() -> None:
                 st.session_state["ask_query"] = q_input
                 st.session_state["confirmed_conds"] = {}
                 st.session_state["selected_pid"] = None
+                st.session_state["last_candidates"] = []
+                st.session_state["last_candidates_query"] = ""
 
         active_q = st.session_state["ask_query"].strip()
         if len(active_q) >= 2:
@@ -739,13 +748,41 @@ def main() -> None:
 
                 if raw_res["status"] != "ok":
                     st.warning(raw_res.get("message") or resp_gen.get_localized_system_message("no_match", r_lang))
+                    if raw_res.get("error_code") == "api_expired" or raw_res["status"] == "live_api_unavailable":
+                        with st.expander("📋 Read-Only Saved Demo Replay (Param 2 Live API Expired/Unavailable)", expanded=True):
+                            st.info(
+                                "Live BharatGen Param 2 Embedding requests are unavailable or past the competition cutoff "
+                                "(17 Dec 2026 18:00 IST). Saved deterministic benchmark replay outputs are shown below as read-only evidence "
+                                "(not live model calls). You can also switch Retrieval Mode above to **Deterministic Keyword Baseline**."
+                            )
+                            eval_file = ROOT_DIR / "evaluation_results.json"
+                            if eval_file.exists():
+                                eval_data = json.loads(eval_file.read_text(encoding="utf-8"))
+                                sample_rows = (eval_data.get("sample_records") or eval_data.get("benchmarks") or [])[:5]
+                                st.dataframe(sample_rows, use_container_width=True, hide_index=True)
                 else:
                     cands = raw_res["candidate_purchases"]
-                    if len(cands) > 1:
-                        labels = {c["purchase"].id: f"{c['purchase'].product_name} ({c['purchase'].seller_name} • ₹{float(c['purchase'].purchase_amount):,.0f})" for c in cands}
-                        chosen_id = st.selectbox("Select exact purchase if multiple match:", options=list(labels.keys()), format_func=lambda pid: labels[pid], index=0)
-                        if chosen_id != raw_res["selected_purchase"].id:
+                    if st.session_state["selected_pid"] is None or st.session_state["last_candidates_query"] != active_q:
+                        st.session_state["last_candidates"] = [
+                            (c["purchase"].id, f"{c['purchase'].product_name} ({c['purchase'].seller_name} • ₹{float(c['purchase'].purchase_amount):,.0f})")
+                            for c in cands
+                        ]
+                        st.session_state["last_candidates_query"] = active_q
+                    cand_pairs = st.session_state["last_candidates"]
+                    if len(cand_pairs) > 1:
+                        labels = {pid: lbl for pid, lbl in cand_pairs}
+                        opt_ids = list(labels.keys())
+                        cur_pid = raw_res["selected_purchase"].id
+                        cur_idx = opt_ids.index(cur_pid) if cur_pid in opt_ids else 0
+                        chosen_id = st.selectbox(
+                            "Select exact purchase if multiple match:",
+                            options=opt_ids,
+                            format_func=lambda pid: labels[pid],
+                            index=cur_idx,
+                        )
+                        if chosen_id != cur_pid:
                             st.session_state["selected_pid"] = chosen_id
+                            st.session_state["confirmed_conds"] = {}
                             st.rerun()
 
                     sel_p: Purchase = raw_res["selected_purchase"]
@@ -833,20 +870,77 @@ def main() -> None:
     # =========================================================
     elif page == "My Purchases":
         st.markdown(f"## {ui['My Purchases']}")
-        search_txt = st.text_input("Search product, brand, seller, or invoice")
         deadline_svc = DeadlineService(settings.app_timezone)
         with SessionLocal() as db:
             q = db.query(Purchase)
             if not show_demo:
                 q = q.filter(Purchase.is_demo.is_(False))
-            rows = [
-                p for p in q.order_by(Purchase.id.desc()).all()
-                if not search_txt or search_txt.lower() in f"{p.product_name} {p.brand} {p.seller_name} {p.invoice_reference or ''}".lower()
-            ]
-            cols = st.columns(3)
-            for idx, p in enumerate(rows):
+            all_purchases = q.order_by(Purchase.id.desc()).all()
+
+            cats = ["All"] + sorted({p.category for p in all_purchases})
+            sellers_list = ["All"] + sorted({p.seller_name for p in all_purchases})
+
+            fc1, fc2, fc3, fc4, fc5, fc6 = st.columns([1.8, 1, 1, 1, 1, 1])
+            search_txt = fc1.text_input("Search", placeholder="Product, brand, seller, invoice...")
+            cat_f = fc2.selectbox("Category", cats)
+            sel_f = fc3.selectbox("Seller", sellers_list)
+            war_f = fc4.selectbox("Warranty", ["All", "Active", "Expiring Soon", "Expired", "Missing Info"])
+            ret_f = fc5.selectbox("Return / Replace", ["All", "Window Open", "Closing Today", "Expired", "Unavailable"])
+            sort_f = fc6.selectbox("Sort By", ["Newest", "Soonest Deadline", "Highest Price", "Lowest Price"])
+
+            enriched = []
+            for p in all_purchases:
+                if search_txt and search_txt.lower() not in f"{p.product_name} {p.brand} {p.seller_name} {p.invoice_reference or ''} {p.order_reference or ''}".lower():
+                    continue
+                if cat_f != "All" and p.category != cat_f:
+                    continue
+                if sel_f != "All" and p.seller_name != sel_f:
+                    continue
                 wins = deadline_svc.calculate_all_windows(p, effective_ref_date(settings, p.is_demo, use_demo_date))
-                with cols[idx % 3]:
+                w_win = wins["warranty"]
+                ret_win = wins["return"]
+                rep_win = wins["replacement"]
+
+                if war_f == "Active" and w_win.status not in {"window_open", "closing_today"}:
+                    continue
+                elif war_f == "Expiring Soon" and not (w_win.status in {"window_open", "closing_today"} and w_win.days_remaining is not None and w_win.days_remaining <= 30):
+                    continue
+                elif war_f == "Expired" and w_win.status != "expired":
+                    continue
+                elif war_f == "Missing Info" and w_win.status not in {"missing_information", "unavailable"}:
+                    continue
+
+                rr_statuses = {ret_win.status, rep_win.status}
+                if ret_f == "Window Open" and "window_open" not in rr_statuses and "closing_today" not in rr_statuses:
+                    continue
+                elif ret_f == "Closing Today" and "closing_today" not in rr_statuses:
+                    continue
+                elif ret_f == "Expired" and not rr_statuses.issubset({"expired", "unavailable", "missing_information"}):
+                    continue
+                elif ret_f == "Unavailable" and not (ret_win.status == "unavailable" and rep_win.status == "unavailable"):
+                    continue
+
+                soonest = min(
+                    [w.days_remaining for w in wins.values() if w.days_remaining is not None and w.days_remaining >= 0],
+                    default=99999,
+                )
+                enriched.append((p, wins, soonest))
+
+            if sort_f == "Soonest Deadline":
+                enriched.sort(key=lambda item: item[2])
+            elif sort_f == "Highest Price":
+                enriched.sort(key=lambda item: float(item[0].purchase_amount), reverse=True)
+            elif sort_f == "Lowest Price":
+                enriched.sort(key=lambda item: float(item[0].purchase_amount))
+
+            st.caption(f"Showing {len(enriched)} of {len(all_purchases)} purchases")
+            if not enriched:
+                st.info("No purchases match the active filters.")
+
+            all_clauses = db.query(PolicyClause).all()
+            cols = st.columns(2)
+            for idx, (p, wins, _) in enumerate(enriched):
+                with cols[idx % 2]:
                     st.markdown(
                         f"""
                         <div class="rr-card">
@@ -856,15 +950,67 @@ def main() -> None:
                             <div style="font-weight:800;font-size:15px;">₹{float(p.purchase_amount):,.0f}</div>
                           </div>
                           <div style="font-size:12px;color:#64748B;">{html.escape(p.brand)} • {html.escape(p.seller_name)}</div>
-                          <div style="font-size:12px;color:#475569;margin-top:6px;">Delivered: {p.delivery_date or 'Not recorded'}<br/>Invoice: {html.escape(p.invoice_reference or '—')}</div>
+                          <div style="font-size:12px;color:#475569;margin-top:6px;">Purchased: {p.purchase_date or '—'} • Delivered: {p.delivery_date or 'Not recorded'}<br/>Invoice: {html.escape(p.invoice_reference or '—')}</div>
                           <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
-                            {status_pill_html(wins["replacement"].status)}
-                            {status_pill_html(wins["warranty"].status)}
+                            {status_pill_html(wins["return"].status, f"Return: {wins['return'].status.replace('_', ' ').title()}")}
+                            {status_pill_html(wins["replacement"].status, f"Replace: {wins['replacement'].status.replace('_', ' ').title()}")}
+                            {status_pill_html(wins["warranty"].status, f"Warranty: {wins['warranty'].status.replace('_', ' ').title()}")}
                           </div>
                         </div>
                         """,
                         unsafe_allow_html=True,
                     )
+                    with st.expander(f"Details, Policies & Actions — {p.product_name}"):
+                        t_det, t_edit, t_del = st.tabs(["Details & Policies", "Edit Purchase", "Delete"])
+                        with t_det:
+                            for wn, w in wins.items():
+                                due_s = w.deadline_date.isoformat() if w.deadline_date else "N/A"
+                                rem_s = f"{w.days_remaining}d left" if w.days_remaining is not None and w.days_remaining >= 0 else w.status.replace("_", " ").title()
+                                st.write(f"**{wn.title()} Window:** `{due_s}` ({rem_s})")
+                            if p.invoices:
+                                st.markdown("**Stored Invoices:**")
+                                for inv in p.invoices:
+                                    st.caption(f"📄 `{inv.filename}` ({inv.file_type}) • Status: {inv.extraction_status} • Inv#: {inv.extracted_invoice_number or '—'}")
+                            assoc = [
+                                c for c in all_clauses
+                                if c.category == p.category and (c.seller_name == p.seller_name or c.seller_name == "Manufacturer")
+                            ]
+                            st.markdown(f"**Associated Policy Clauses ({len(assoc)}):**")
+                            for c in assoc[:5]:
+                                st.caption(f"• `{c.clause_code}` [{c.language.upper()}] **{c.section_title}** ({c.seller_name}): {c.content[:180]}{'...' if len(c.content) > 180 else ''}")
+                        with t_edit:
+                            with st.form(f"edit_p_{p.id}"):
+                                e_name = st.text_input("Product Name", value=p.product_name, key=f"en_{p.id}")
+                                ec1, ec2 = st.columns(2)
+                                e_seller = ec1.text_input("Seller", value=p.seller_name, key=f"es_{p.id}")
+                                e_amt = ec2.number_input("Amount (INR)", min_value=1.0, value=float(p.purchase_amount), key=f"ea_{p.id}")
+                                e_inv = ec1.text_input("Invoice Ref", value=p.invoice_reference or "", key=f"ei_{p.id}")
+                                e_rep = ec2.number_input("Replacement Days", min_value=0, max_value=365, value=int(p.replacement_duration_days or 0), key=f"er_{p.id}")
+                                e_ret = ec1.number_input("Return Days", min_value=0, max_value=365, value=int(p.return_duration_days or 0), key=f"et_{p.id}")
+                                e_war = ec2.number_input("Warranty Months", min_value=0, max_value=120, value=int(p.warranty_duration_months or 0), key=f"ew_{p.id}")
+                                e_notes = st.text_input("Notes", value=p.notes or "", key=f"eno_{p.id}")
+                                if st.form_submit_button("Save Changes", type="primary"):
+                                    p_db = db.query(Purchase).filter(Purchase.id == p.id).first()
+                                    if p_db:
+                                        p_db.product_name = e_name.strip() or p_db.product_name
+                                        p_db.seller_name = e_seller.strip() or p_db.seller_name
+                                        p_db.purchase_amount = Decimal(str(e_amt))
+                                        p_db.invoice_reference = e_inv.strip() or None
+                                        p_db.return_duration_days = int(e_ret) if e_ret > 0 else None
+                                        p_db.replacement_duration_days = int(e_rep) if e_rep > 0 else None
+                                        p_db.warranty_duration_months = int(e_war) if e_war > 0 else None
+                                        p_db.notes = e_notes.strip() or None
+                                        db.commit()
+                                        st.success("Updated purchase in SQLite.")
+                                        st.rerun()
+                        with t_del:
+                            st.warning(f"Delete **{p.product_name}** (`{p.seller_name}`)? This cannot be undone.")
+                            if st.button("Confirm Delete Purchase", key=f"del_p_{p.id}"):
+                                p_db = db.query(Purchase).filter(Purchase.id == p.id).first()
+                                if p_db:
+                                    db.delete(p_db)
+                                    db.commit()
+                                    st.rerun()
 
     # =========================================================
     # 4. ADD PURCHASE
@@ -930,28 +1076,106 @@ def main() -> None:
                     for cf in conflicts:
                         st.warning(f"**{cf['seller_name']} ({cf['category']}):** {cf['detected_difference']} — `{cf['source_a']['clause_code']}` vs `{cf['source_b']['clause_code']}` (Precautionary: {cf['precautionary_shorter_window_days']}d)")
 
-            st.subheader("Cross-Lingual Semantic Policy Search (Param 2)")
-            sc1, sc2 = st.columns([3, 1])
-            cl_q = sc1.text_input("Search policies in Hindi, Telugu, or English")
-            target_l = sc2.selectbox("Target Language", ["All", "en", "hi", "te"])
-            if cl_q.strip():
-                if health["status"] != "ready":
-                    st.warning("Add Param 2 Secrets in Streamlit Settings to enable live semantic policy search.")
-                else:
-                    qv = client.embed_query(redact_pii(cl_q))
-                    cq = db.query(PolicyClause)
-                    if target_l != "All":
-                        cq = cq.filter(PolicyClause.language == target_l)
-                    cmap = {c.id: c for c in cq.all()}
-                    erows, mat = EmbeddingRepository(db).load_policy_vectors(clause_ids=list(cmap.keys()))
-                    if erows:
-                        sims = cosine_similarity_scores(qv, mat)
-                        top = sorted(range(len(erows)), key=lambda i: float(sims[i]), reverse=True)[:6]
-                        resp_gen = ResponseGeneratorService()
-                        det_l = resolve_response_language(cl_q, lang_choice).response_language
-                        for idx in top:
-                            cl = cmap[erows[idx].clause_id]
-                            render_clause_card(serialize_clause(cl, float(sims[idx]), clause_channel(cl), "param2_cross_lingual", resp_gen, det_l))
+            tab_search, tab_browse, tab_add = st.tabs([
+                "🔍 Cross-Lingual Param 2 Search",
+                "📚 Browse All Policy Clauses",
+                "➕ Add Custom Policy Clause",
+            ])
+
+            with tab_search:
+                st.subheader("Cross-Lingual Semantic Policy Search (Param 2)")
+                sc1, sc2 = st.columns([3, 1])
+                cl_q = sc1.text_input("Search policies in Hindi, Telugu, or English")
+                target_l = sc2.selectbox("Target Language", ["All", "en", "hi", "te"])
+                if cl_q.strip():
+                    if health["status"] != "ready":
+                        st.warning("Add Param 2 Secrets in Streamlit Settings to enable live semantic policy search.")
+                    else:
+                        qv = client.embed_query(redact_pii(cl_q))
+                        cq = db.query(PolicyClause)
+                        if target_l != "All":
+                            cq = cq.filter(PolicyClause.language == target_l)
+                        cmap = {c.id: c for c in cq.all()}
+                        erows, mat = EmbeddingRepository(db).load_policy_vectors(clause_ids=list(cmap.keys()))
+                        if erows:
+                            sims = cosine_similarity_scores(qv, mat)
+                            top = sorted(range(len(erows)), key=lambda i: float(sims[i]), reverse=True)[:6]
+                            resp_gen = ResponseGeneratorService()
+                            det_l = resolve_response_language(cl_q, lang_choice).response_language
+                            for idx in top:
+                                cl = cmap[erows[idx].clause_id]
+                                render_clause_card(serialize_clause(cl, float(sims[idx]), clause_channel(cl), "param2_cross_lingual", resp_gen, det_l))
+
+            with tab_browse:
+                all_c = db.query(PolicyClause).order_by(PolicyClause.id.asc()).all()
+                bc1, bc2, bc3, bc4 = st.columns([1.6, 1, 1, 1])
+                b_txt = bc1.text_input("Filter clauses", placeholder="Keyword or clause code...")
+                b_lang = bc2.selectbox("Source Language", ["All", "en", "hi", "te"])
+                b_type = bc3.selectbox("Clause Type", ["All", *sorted({c.clause_type for c in all_c})])
+                b_sel = bc4.selectbox("Seller", ["All", *sorted({c.seller_name for c in all_c})])
+
+                filtered_c = [
+                    c for c in all_c
+                    if (b_lang == "All" or c.language == b_lang)
+                    and (b_type == "All" or c.clause_type == b_type)
+                    and (b_sel == "All" or c.seller_name == b_sel)
+                    and (not b_txt.strip() or b_txt.strip().lower() in f"{c.clause_code} {c.section_title} {c.content} {c.category}".lower())
+                ]
+                st.caption(f"Showing {min(len(filtered_c), 30)} of {len(filtered_c)} matching clauses (Total indexed: {len(all_c)})")
+                resp_gen = ResponseGeneratorService()
+                for cl in filtered_c[:30]:
+                    render_clause_card(serialize_clause(cl, 1.0, clause_channel(cl), "browse_filter", resp_gen, ui_lang))
+
+            with tab_add:
+                with st.form("add_clause_form"):
+                    ac1, ac2 = st.columns(2)
+                    doc_title = ac1.text_input("Policy Document Title *", placeholder="e.g., BazaarCart Holiday Return Addendum")
+                    cl_seller = ac2.text_input("Seller / Brand *", value="BazaarCart")
+                    cl_cat = ac1.selectbox("Category", ["Electronics", "Footwear", "Clothing", "Home appliances", "Furniture", "Accessories", "General"])
+                    cl_type = ac2.selectbox("Clause Type", ["general_return", "replacement", "warranty", "exception", "condition", "documentation"])
+                    cl_rem = ac1.selectbox("Remedy Type", ["return", "replacement", "warranty", "refund", "repair", "exclusion"])
+                    cl_lang = ac2.selectbox("Source Language *", ["en", "hi", "te"])
+                    cl_sec = ac1.text_input("Section Title *", placeholder="e.g., Extended Holiday Replacement")
+                    cl_dur = ac2.number_input("Duration (days/months, 0 if N/A)", min_value=0, max_value=3650, value=0)
+                    cl_exc = st.checkbox("Mandatory Exception Clause")
+                    cl_body = st.text_area("Original Policy Clause Text *")
+                    if st.form_submit_button("Save & Index Policy Clause", type="primary") and doc_title.strip() and cl_sec.strip() and cl_body.strip():
+                        s_obj = db.query(Seller).filter(Seller.name == cl_seller.strip()).first()
+                        doc = PolicyDocument(
+                            title=doc_title.strip(),
+                            seller_id=s_obj.id if s_obj else None,
+                            seller_name=cl_seller.strip(),
+                            document_type=cl_type,
+                            policy_version="v1.0-custom",
+                            language=cl_lang,
+                            source_name="User Added Policy",
+                            is_demo=False,
+                        )
+                        db.add(doc)
+                        db.flush()
+                        code = f"USR-{cl_lang.upper()}-{doc.id}"
+                        clause = PolicyClause(
+                            document_id=doc.id,
+                            clause_code=code,
+                            section_title=cl_sec.strip(),
+                            clause_type=cl_type,
+                            category=cl_cat,
+                            seller_name=cl_seller.strip(),
+                            remedy_type=cl_rem,
+                            language=cl_lang,
+                            content=cl_body.strip(),
+                            duration_value=int(cl_dur) if cl_dur > 0 else None,
+                            duration_unit="days" if cl_dur > 0 else None,
+                            is_mandatory_exception=cl_exc,
+                            content_hash=sha256_text(cl_body.strip()),
+                            is_demo=False,
+                        )
+                        db.add(clause)
+                        db.commit()
+                        if health["status"] == "ready":
+                            EmbeddingRepository(db).sync_policy_embeddings(client, settings.param_model_id)
+                        st.success(f"Added clause `{code}` to SQLite.")
+                        st.rerun()
 
     # =========================================================
     # 6. COMPARE
@@ -987,11 +1211,40 @@ def main() -> None:
     elif page == "Warranty Vault":
         st.markdown(f"## {ui['Warranty Vault']}")
         deadline_svc = DeadlineService(settings.app_timezone)
+        wc1, wc2 = st.columns([1.5, 2.5])
+        w_status_filter = wc1.selectbox("Warranty Status", ["All", "Active", "Expiring Soon (≤30d)", "Expired", "Missing Info"])
+        w_search = wc2.text_input("Search product or provider", placeholder="Filter by product, brand, or warranty provider...")
         with SessionLocal() as db:
+            q = db.query(Purchase)
+            if not show_demo:
+                q = q.filter(Purchase.is_demo.is_(False))
             w_list = []
-            for p in db.query(Purchase).order_by(Purchase.id.asc()).all():
+            for p in q.order_by(Purchase.id.asc()).all():
+                if w_search.strip() and w_search.strip().lower() not in f"{p.product_name} {p.seller_name} {p.warranty_provider or ''}".lower():
+                    continue
                 w = deadline_svc.calculate_warranty_window(p, effective_ref_date(settings, p.is_demo, use_demo_date))
-                w_list.append({"Product": p.product_name, "Seller": p.seller_name, "Provider": p.warranty_provider, "Start": w.start_date.isoformat() if w.start_date else "—", "Expiry": w.deadline_date.isoformat() if w.deadline_date else "—", "Days Left": w.days_remaining, "Status": w.status})
+                if w_status_filter == "Active" and w.status not in {"window_open", "closing_today"}:
+                    continue
+                elif w_status_filter == "Expiring Soon (≤30d)" and not (w.status in {"window_open", "closing_today"} and w.days_remaining is not None and w.days_remaining <= 30):
+                    continue
+                elif w_status_filter == "Expired" and w.status != "expired":
+                    continue
+                elif w_status_filter == "Missing Info" and w.status not in {"missing_information", "unavailable"}:
+                    continue
+                s_obj = p.seller
+                support = " • ".join(x for x in [s_obj.support_phone if s_obj else None, s_obj.support_email if s_obj else None] if x) or "—"
+                w_list.append({
+                    "Product": p.product_name,
+                    "Seller": p.seller_name,
+                    "Provider": p.warranty_provider or "Not recorded",
+                    "Start": w.start_date.isoformat() if w.start_date else "—",
+                    "Expiry": w.deadline_date.isoformat() if w.deadline_date else "—",
+                    "Days Left": w.days_remaining if w.days_remaining is not None else "—",
+                    "Status": w.status.replace("_", " ").title(),
+                    "Invoice Ref": p.invoice_reference or "—",
+                    "Service Contact": support,
+                })
+            st.caption(f"Showing {len(w_list)} warranty records")
             st.dataframe(w_list, use_container_width=True, hide_index=True)
 
     # =========================================================
@@ -1000,11 +1253,48 @@ def main() -> None:
     elif page == "Reminders":
         st.markdown(f"## {ui['Reminders']}")
         with SessionLocal() as db:
-            for r in db.query(Reminder).order_by(Reminder.due_date.asc()).limit(15).all():
-                c1, c2 = st.columns([4, 1])
-                c1.write(f"**{r.title}** (`{r.reminder_type}`) — Due `{r.due_date}`")
+            p_opts = db.query(Purchase).order_by(Purchase.id.asc()).all()
+            with st.expander("➕ Create Custom Reminder", expanded=False):
+                with st.form("create_reminder_form", clear_on_submit=True):
+                    rc1, rc2 = st.columns(2)
+                    r_title = rc1.text_input("Reminder Title *", placeholder="e.g., Check EchoBuds S warranty before expiry")
+                    r_type = rc2.selectbox("Type", ["custom", "return", "replacement", "warranty"])
+                    p_choices = {None: "General / Unlinked"} | {p.id: f"{p.product_name} ({p.seller_name})" for p in p_opts}
+                    r_pid = rc1.selectbox("Related Purchase (Optional)", options=list(p_choices.keys()), format_func=lambda k: p_choices[k])
+                    r_due = rc2.date_input("Due Date *", value=date.today() + timedelta(days=3))
+                    r_notes = st.text_input("Notes (Optional)")
+                    if st.form_submit_button("Save Reminder", type="primary") and r_title.strip():
+                        db.add(Reminder(purchase_id=r_pid, title=r_title.strip(), reminder_type=r_type, due_date=r_due, notes=r_notes.strip() or None, is_completed=False, is_demo=False))
+                        db.commit()
+                        st.success("Reminder saved.")
+                        st.rerun()
+
+            rq = db.query(Reminder)
+            if not show_demo:
+                rq = rq.filter(Reminder.is_demo.is_(False))
+            rems = rq.order_by(Reminder.is_completed.asc(), Reminder.due_date.asc()).limit(50).all()
+            if not rems:
+                st.info("No reminders recorded.")
+            for r in rems:
+                c1, c2, c3, c4 = st.columns([3.5, 1, 1.1, 0.8])
+                state_lbl = "✅ Done" if r.is_completed else "⏰ Active"
+                note_txt = f" — {r.notes}" if r.notes else ""
+                c1.write(f"{state_lbl} **{r.title}** (`{r.reminder_type}`) — Due `{r.due_date}`{note_txt}")
+                toggle_lbl = "Reopen" if r.is_completed else "Complete"
+                if c2.button(toggle_lbl, key=f"tog_r_{r.id}", use_container_width=True):
+                    r_db = db.query(Reminder).filter(Reminder.id == r.id).first()
+                    if r_db:
+                        r_db.is_completed = not r_db.is_completed
+                        db.commit()
+                        st.rerun()
                 ics = "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", f"UID:rr-{r.id}@returnradar", f"DTSTART;VALUE=DATE:{r.due_date.strftime('%Y%m%d')}", f"DTEND;VALUE=DATE:{(r.due_date + timedelta(days=1)).strftime('%Y%m%d')}", f"SUMMARY:{r.title}", "END:VEVENT", "END:VCALENDAR"])
-                c2.download_button("Export .ICS", data=ics, file_name=f"reminder-{r.id}.ics", mime="text/calendar", key=f"ics_{r.id}")
+                c3.download_button("Export .ICS", data=ics, file_name=f"reminder-{r.id}.ics", mime="text/calendar", key=f"ics_{r.id}", use_container_width=True)
+                if c4.button("Delete", key=f"del_r_{r.id}", use_container_width=True):
+                    r_db = db.query(Reminder).filter(Reminder.id == r.id).first()
+                    if r_db:
+                        db.delete(r_db)
+                        db.commit()
+                        st.rerun()
 
     # =========================================================
     # 9. EVALUATION
@@ -1019,7 +1309,19 @@ def main() -> None:
             p2cl = (payload.get("cross_lingual_retrieval") or {}).get("param2_cross_lingual", {})
             if p2cl.get("status") == "completed":
                 st.subheader("5-Direction Cross-Lingual Policy Retrieval (40 Queries)")
-                st.dataframe([{"Direction": "OVERALL", **p2cl["overall"]}] + [{"Direction": d, **v} for d, v in p2cl.get("by_direction", {}).items()], use_container_width=True, hide_index=True)
+                cl_rows = []
+                for name, stats in [("OVERALL", p2cl["overall"]), *p2cl.get("by_direction", {}).items()]:
+                    cl_rows.append({
+                        "Direction": name,
+                        "Queries": stats.get("queries"),
+                        "Recall@1": stats.get("recall_at_1"),
+                        "Recall@3": stats.get("recall_at_3"),
+                        "Recall@5": stats.get("recall_at_5"),
+                        "Precision@1": stats.get("precision_at_1"),
+                        "Precision@3": stats.get("precision_at_3"),
+                        "MRR": stats.get("mrr"),
+                    })
+                st.dataframe(cl_rows, use_container_width=True, hide_index=True)
 
 
 if __name__ == "__main__":
