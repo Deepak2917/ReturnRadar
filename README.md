@@ -5,6 +5,8 @@
 *Multilingual Consumer Purchase Protection and Policy Intelligence Platform*  
 Built for **BharatGen Embeddathon 2026** (Techfest 2026–27, IIT Bombay).
 
+**Live Streamlit Demo:** [https://returnradar-p4rnhshzi8rtzawenutfv5.streamlit.app/](https://returnradar-p4rnhshzi8rtzawenutfv5.streamlit.app/)
+
 ---
 
 ## 1. Problem Statement
@@ -171,6 +173,7 @@ APP_ENV=development
 Place the official BharatGen API specification in `PARAM_API_SPEC.md`. Never commit `.env` or expose keys to the frontend.
 
 ### Running Manually
+- **Live Hosted Streamlit App:** [https://returnradar-p4rnhshzi8rtzawenutfv5.streamlit.app/](https://returnradar-p4rnhshzi8rtzawenutfv5.streamlit.app/) (`streamlit_app.py`)
 - **Backend:** `.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`
 - **Frontend:** `cd frontend; npm run dev`
 - **Application URL:** `http://127.0.0.1:5173`
